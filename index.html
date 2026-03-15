@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Business Money Maker</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--primary:#1e3a5f;--primary-light:#2d5a8e;
+--accent:#00c853;--bg:#f0f2f5;
+--card:#ffffff;--text:#1a1a2e;
+--text-light:#666;--shadow:0 2px 15px rgba(0,0,0,.08);
+--radius:16px;--danger:#ff5252
+}
+body{
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+background:var(--bg);color:var(--text);
+min-height:100vh;overflow-x:hidden;padding-bottom:75px
+}
+.splash{
+position:fixed;top:0;left:0;width:100%;height:100%;
+background:linear-gradient(135deg,#1e3a5f,#0d2137);
+display:flex;flex-direction:column;align-items:center;
+justify-content:center;z-index:9999;transition:all .6s
+}
+.splash.hide{opacity:0;transform:scale(1.1);pointer-events:none}
+.splash-logo{font-size:80px;animation:pulse 1.5s infinite}
+.splash h1{color:#fff;font-size:24px;margin-top:15px;font-weight:800}
+.splash p{color:rgba(255,255,255,.5);font-size:13px;margin-top:5px}
+.loader{
+width:35px;height:35px;border:3px solid rgba(255,255,255,.15);
+border-top-color:#00c853;border-radius:50%;
+animation:spin .8s linear infinite;margin-top:30px
+}
+.header{
+background:linear-gradient(135deg,var(--primary),var(--primary-light));
+color:#fff;padding:14px 18px;position:sticky;top:0;z-index:100;
+display:flex;align-items:center;gap:12px;
+box-shadow:0 2px 15px rgba(0,0,0,.2)
+}
+.h-back{
+font-size:22px;cursor:pointer;
+background:rgba(255,255,255,.15);border:none;color:#fff;
+width:36px;height:36px;border-radius:10px;
+display:none;align-items:center;justify-content:center
+}
+.h-back.show{display:flex}
+.h-title{flex:1;font-size:16px;font-weight:700;text-align:center}
+.h-info{
+background:rgba(255,255,255,.15);border:none;color:#fff;
+width:36px;height:36px;border-radius:10px;font-size:16px;
+display:flex;align-items:center;justify-content:center;cursor:pointer
+}
+.page{display:none;padding:15px;animation:fadeUp .3s ease}
+.page.active{display:block}
+.welcome-card{
+background:linear-gradient(135deg,var(--primary),#2d5a8e);
+border-radius:var(--radius);padding:24px;color:#fff;
+margin-bottom:18px;position:relative;overflow:hidden
+}
+.welcome-card::after{
+content:'💼';position:absolute;right:15px;bottom:10px;
+font-size:55px;opacity:.12
+}
+.welcome-card h2{font-size:20px;font-weight:800}
+.welcome-card .tg-name{font-size:14px;opacity:.85;margin-top:3px}
+.welcome-card .date-info{
+font-size:11px;opacity:.6;margin-top:8px;
+background:rgba(255,255,255,.1);display:inline-block;
+padding:4px 12px;border-radius:20px
+}
+.stats-row{
+display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px
+}
+.stat-box{
+background:var(--card);border-radius:12px;padding:14px 8px;
+text-align:center;box-shadow:var(--shadow)
+}
+.stat-box .s-num{font-size:20px;font-weight:800;color:var(--primary)}
+.stat-box .s-label{font-size:10px;color:var(--text-light);margin-top:3px;font-weight:600}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-btn{
+background:var(--card);border:none;border-radius:var(--radius);
+padding:20px 12px;display:flex;flex-direction:column;
+align-items:center;gap:10px;cursor:pointer;
+box-shadow:var(--shadow);transition:all .2s;color:var(--text)
+}
+.menu-btn:active{transform:scale(.92)}
+.m-icon{
+width:52px;height:52px;border-radius:14px;
+display:flex;align-items:center;justify-content:center;font-size:24px
+}
+.m-label{font-size:12px;font-weight:700}
+.ic1{background:linear-gradient(135deg,#e3f2fd,#bbdefb)}
+.ic2{background:linear-gradient(135deg,#fce4ec,#f8bbd0)}
+.ic3{background:linear-gradient(135deg,#e8f5e9,#c8e6c9)}
+.ic4{background:linear-gradient(135deg,#fff3e0,#ffe0b2)}
+.ic5{background:linear-gradient(135deg,#e8eaf6,#c5cae9)}
+.ic6{background:linear-gradient(135deg,#f3e5f5,#e1bee7)}
+.form-card{
+background:var(--card);border-radius:var(--radius);
+padding:18px;box-shadow:var(--shadow);margin-bottom:12px
+}
+.fg{margin-bottom:14px}
+.fl{
+display:block;font-size:12px;font-weight:700;
+color:var(--text-light);margin-bottom:5px
+}
+.fi{
+width:100%;padding:12px 14px;border:2px solid #e8e8e8;
+border-radius:12px;font-size:15px;outline:none;
+background:#fafafa;transition:all .3s
+}
+.fi:focus{border-color:var(--primary);background:#fff}
+.fs{
+width:100%;padding:12px 14px;border:2px solid #e8e8e8;
+border-radius:12px;font-size:15px;outline:none;background:#fafafa
+}
+.delivery-badge{
+display:inline-block;background:#e8f5e9;color:#2e7d32;
+padding:10px 20px;border-radius:25px;font-size:14px;font-weight:700
+}
+.wa-section{margin-top:15px;padding-top:15px;border-top:2px dashed #e8e8e8}
+.wa-note{font-size:10px;color:var(--text-light);margin-top:4px}
+.btn{
+padding:13px 22px;border:none;border-radius:12px;
+font-size:14px;font-weight:700;cursor:pointer;
+transition:all .2s;display:flex;
+align-items:center;gap:7px;justify-content:center;width:100%
+}
+.btn:active{transform:scale(.95)}
+.btn-g{background:linear-gradient(135deg,#00c853,#00a844);color:#fff}
+.btn-r{background:linear-gradient(135deg,#ff5252,#d32f2f);color:#fff}
+.btn-w{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff}
+.btn-b{background:linear-gradient(135deg,#1e88e5,#1565c0);color:#fff}
+.btn-s{background:#e8e8e8;color:var(--text)}
+.btn-o{background:linear-gradient(135deg,#ff9800,#f57c00);color:#fff}
+.btns{display:flex;gap:8px;margin-top:15px}
+.btns .btn{flex:1}
+.order-card{
+background:var(--card);border-radius:var(--radius);
+padding:15px;box-shadow:var(--shadow);margin-bottom:10px;
+border-left:4px solid var(--primary);animation:fadeUp .3s
+}
+.o-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.o-id{font-weight:800;color:var(--primary);font-size:14px}
+.o-badge{padding:3px 10px;border-radius:15px;font-size:10px;font-weight:700}
+.b-paid{background:#e8f5e9;color:#2e7d32}
+.b-pend{background:#fff3e0;color:#ef6c00}
+.o-info{font-size:12px;color:var(--text-light);line-height:1.8}
+.o-info span{display:block}
+.o-btns{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.o-btns .btn{padding:8px 10px;font-size:10px;flex:1;min-width:0}
+.bal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.bal-card{
+border-radius:var(--radius);padding:18px;
+color:#fff;text-align:center;position:relative;overflow:hidden
+}
+.bal-card::after{
+content:'';position:absolute;top:-15px;right:-15px;
+width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.1)
+}
+.bal-amt{font-size:20px;font-weight:800;margin-top:4px}
+.bal-lb{font-size:10px;opacity:.9;font-weight:600}
+.bg1{background:linear-gradient(135deg,#00c853,#00a844)}
+.bg2{background:linear-gradient(135deg,#ff5252,#d32f2f)}
+.bg3{background:linear-gradient(135deg,#1e88e5,#1565c0)}
+.bg4{background:linear-gradient(135deg,#ff9800,#f57c00)}
+.i-card{
+background:var(--card);border-radius:var(--radius);
+padding:18px;box-shadow:var(--shadow);margin-bottom:12px
+}
+.i-card h3{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.i-row{
+display:flex;justify-content:space-between;
+padding:9px 0;border-bottom:1px solid #f5f5f5
+}
+.i-row:last-child{border-bottom:none}
+.i-row .lb{color:var(--text-light);font-size:12px}
+.i-row .vl{font-weight:700;font-size:13px}
+.cov-item{
+display:flex;align-items:center;gap:10px;
+padding:10px;background:#fafafa;border-radius:8px;
+margin-bottom:5px;font-size:13px;font-weight:500
+}
+.cov-dot{
+width:8px;height:8px;border-radius:50%;
+background:var(--accent);flex-shrink:0
+}
+.sec-title{
+font-size:16px;font-weight:800;margin-bottom:12px;
+display:flex;align-items:center;gap:8px
+}
+.search-row{display:flex;gap:8px;margin-bottom:15px}
+.search-row .fi{flex:1}
+.search-row .btn{width:auto;padding:12px 18px}
+.modal-bg{
+position:fixed;top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,.6);z-index:200;display:none;
+align-items:center;justify-content:center;padding:15px;
+backdrop-filter:blur(3px)
+}
+.modal-bg.show{display:flex}
+.modal{
+background:#fff;border-radius:20px;padding:22px;
+width:100%;max-width:400px;max-height:88vh;
+overflow-y:auto;animation:fadeUp .3s
+}
+.m-title{font-size:18px;font-weight:800;text-align:center;margin-bottom:12px}
+.m-msg{
+background:#f5f5f5;border-radius:12px;padding:14px;
+font-size:11px;line-height:1.9;white-space:pre-line;
+margin-bottom:12px;max-height:250px;overflow-y:auto;
+font-family:'Courier New',monospace;border:1px solid #e0e0e0
+}
+.m-check{font-size:55px;text-align:center;animation:bounceIn .5s}
+.fraud-box{
+padding:18px;border-radius:var(--radius);
+text-align:center;margin-top:15px;display:none
+}
+.f-safe{background:#e8f5e9;color:#2e7d32}
+.f-warn{background:#fff3e0;color:#e65100}
+.f-danger{background:#fce4ec;color:#c62828}
+.empty{text-align:center;padding:35px 20px;color:var(--text-light)}
+.empty .e-icon{font-size:45px;margin-bottom:8px}
+.empty p{font-size:13px}
+.divider{height:1px;background:#e8e8e8;margin:12px 0}
+.bnav{
+position:fixed;bottom:0;left:0;width:100%;
+background:#fff;display:flex;justify-content:space-around;
+padding:6px 0 10px;box-shadow:0 -2px 15px rgba(0,0,0,.08);z-index:100
+}
+.n-item{
+display:flex;flex-direction:column;align-items:center;
+gap:2px;cursor:pointer;padding:5px 12px;border:none;
+background:none;color:var(--text-light);transition:all .2s
+}
+.n-item.on{color:var(--primary)}
+.n-item .ni{font-size:20px}
+.n-item .nl{font-size:9px;font-weight:700}
+.toast{
+position:fixed;bottom:80px;left:50%;transform:translateX(-50%);
+background:rgba(0,0,0,.85);color:#fff;padding:10px 22px;
+border-radius:25px;font-size:12px;z-index:999;display:none;
+white-space:nowrap;box-shadow:0 4px 15px rgba(0,0,0,.3)
+}
+.toast.show{display:block;animation:fadeUp .3s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+
+<div class="splash" id="splash">
+<div class="splash-logo">💼</div>
+<h1>Business Money Maker</h1>
+<p>📦 Telegram Mini App</p>
+<div class="loader"></div>
+</div>
+
+<div class="header">
+<button class="h-back" id="backBtn" onclick="goHome()">←</button>
+<span class="h-title" id="hTitle">💼 BMM</span>
+<button class="h-info" onclick="showAbout()">ℹ️</button>
+</div>
+
+<div class="page active" id="pg-home">
+<div class="welcome-card">
+<h2 id="greetText">Welcome Back! 👋</h2>
+<div class="tg-name" id="tgName">আপনার Business Dashboard</div>
+<div class="date-info" id="todayDate"></div>
+</div>
+<div class="stats-row">
+<div class="stat-box"><div class="s-num" id="hOrders">0</div><div class="s-label">📦 Orders</div></div>
+<div class="stat-box"><div class="s-num" id="hIncome">৳0</div><div class="s-label">💰 Income</div></div>
+<div class="stat-box"><div class="s-num" id="hPending">0</div><div class="s-label">⏳ Pending</div></div>
+</div>
+<div class="menu-grid">
+<div class="menu-btn" onclick="nav('ticket')"><div class="m-icon ic1">🏷️</div><div class="m-label">Ticket</div></div>
+<div class="menu-btn" onclick="nav('fraud')"><div class="m-icon ic2">🪪</div><div class="m-label">Fraud Check</div></div>
+<div class="menu-btn" onclick="nav('coverage')"><div class="m-icon ic3">📡</div><div class="m-label">Coverage</div></div>
+<div class="menu-btn" onclick="nav('balance')"><div class="m-icon ic4">💵</div><div class="m-label">Balance</div></div>
+<div class="menu-btn" onclick="nav('booking')"><div class="m-icon ic5">📦</div><div class="m-label">Booking Order</div></div>
+<div class="menu-btn" onclick="nav('level')"><div class="m-icon ic6">📊</div><div class="m-label">Customer Level</div></div>
+</div>
+</div>
+
+<div class="page" id="pg-ticket">
+<div class="sec-title">🏷️ Order Tracking</div>
+<div class="search-row">
+<input type="text" class="fi" id="tSearch" placeholder="Order ID (BMM-0001)">
+<button class="btn btn-g" onclick="searchOrder()">🔍</button>
+</div>
+<div id="tResult"></div>
+<div class="divider"></div>
+<div class="sec-title">📋 সকল অর্ডার</div>
+<div id="allOrders"></div>
+</div>
+
+<div class="page" id="pg-fraud">
+<div class="sec-title">🪪 Customer Verification</div>
+<div class="form-card">
+<div class="fg"><label class="fl">📞 Phone Number</label>
+<input type="tel" class="fi" id="fPhone" placeholder="01XXXXXXXXX"></div>
+<div class="fg"><label class="fl">👤 Customer Name</label>
+<input type="text" class="fi" id="fName" placeholder="নাম লিখুন"></div>
+<button class="btn btn-g" onclick="fraudCheck()">🔍 Check Now</button>
+<div class="fraud-box" id="fResult"></div>
+</div>
+</div>
+
+<div class="page" id="pg-coverage">
+<div class="sec-title">📡 Delivery Coverage</div>
+<div class="i-card">
+<h3>🌍 International</h3>
+<div class="cov-item"><span class="cov-dot"></span>Saudi Arabia 🇸🇦</div>
+<div class="cov-item"><span class="cov-dot"></span>UAE (Dubai) 🇦🇪</div>
+<div class="cov-item"><span class="cov-dot"></span>Qatar 🇶🇦</div>
+<div class="cov-item"><span class="cov-dot"></span>Kuwait 🇰🇼</div>
+<div class="cov-item"><span class="cov-dot"></span>Oman 🇴🇲</div>
+<div class="cov-item"><span class="cov-dot"></span>Bahrain 🇧🇭</div>
+<div class="cov-item"><span class="cov-dot"></span>Malaysia 🇲🇾</div>
+<div class="cov-item"><span class="cov-dot"></span>Singapore 🇸🇬</div>
+</div>
+<div class="i-card">
+<h3>🇧🇩 Bangladesh</h3>
+<div class="cov-item"><span class="cov-dot"></span>Dhaka (All Area)</div>
+<div class="cov-item"><span class="cov-dot"></span>Chittagong</div>
+<div class="cov-item"><span class="cov-dot"></span>Sylhet</div>
+<div class="cov-item"><span class="cov-dot"></span>Rajshahi</div>
+<div class="cov-item"><span class="cov-dot"></span>Khulna</div>
+<div class="cov-item"><span class="cov-dot"></span>Barishal</div>
+<div class="cov-item"><span class="cov-dot"></span>Rangpur</div>
+<div class="cov-item"><span class="cov-dot"></span>Mymensingh</div>
+</div>
+<div class="i-card">
+<h3>🚚 DHL Service</h3>
+<div class="cov-item"><span class="cov-dot" style="background:#ff9800"></span>DHL Express Worldwide</div>
+<div class="cov-item"><span class="cov-dot" style="background:#ff9800"></span>DHL + Priority</div>
+</div>
+</div>
+
+<div class="page" id="pg-balance">
+<div class="sec-title">💵 Balance Overview</div>
+<div class="bal-grid">
+<div class="bal-card bg1"><div class="bal-lb">💰 Total Income</div><div class="bal-amt" id="bIncome">৳ 0</div></div>
+<div class="bal-card bg2"><div class="bal-lb">📌 Total Due</div><div class="bal-amt" id="bDue">৳ 0</div></div>
+<div class="bal-card bg3"><div class="bal-lb">📦 Total Orders</div><div class="bal-amt" id="bTotal">0</div></div>
+<div class="bal-card bg4"><div class="bal-lb">⏳ Pending</div><div class="bal-amt" id="bPend">0</div></div>
+</div>
+<div class="i-card">
+<h3>📊 সারসংক্ষেপ</h3>
+<div class="i-row"><span class="lb">আজকের অর্ডার</span><span class="vl" id="bToday">0</span></div>
+<div class="i-row"><span class="lb">আজকের আয়</span><span class="vl" id="bTodayInc">৳ 0</span></div>
+<div class="i-row"><span class="lb">✅ Paid অর্ডার</span><span class="vl" id="bPaid">0</span></div>
+<div class="i-row"><span class="lb">⏳ Pending অর্ডার</span><span class="vl" id="bPendC">0</span></div>
+</div>
+</div>
+
+<div class="page" id="pg-booking">
+<div class="sec-title">📦 New Booking Order</div>
+<div class="form-card">
+<div class="fg"><label class="fl">👤 Customer Name</label>
+<input type="text" class="fi" id="cName" placeholder="Customer এর নাম"></div>
+<div class="fg"><label class="fl">📍 Address</label>
+<input type="text" class="fi" id="cAddr" placeholder="সম্পূর্ণ ঠিকানা"></div>
+<div class="fg"><label class="fl">📞 Phone Number</label>
+<input type="tel" class="fi" id="cPhone" placeholder="01XXXXXXXXX"></div>
+<div class="fg"><label class="fl">💰 Total Amount (BDT)</label>
+<input type="number" class="fi" id="cTotal" placeholder="মোট টাকা"></div>
+<div class="fg"><label class="fl">💵 Due Amount (BDT)</label>
+<input type="number" class="fi" id="cDue" placeholder="বাকি টাকা (না থাকলে 0)"></div>
+<div class="fg"><label class="fl">📋 Order Type</label>
+<select class="fs" id="cType">
+<option value="bd">🇧🇩 BD Order</option>
+<option value="international">🌍 International Order</option>
+<option value="dhl">🚚 DHL + Order</option>
+</select></div>
+<div class="fg"><label class="fl">🚚 Delivery Time</label>
+<div class="delivery-badge">📦 4–6 Days</div></div>
+<div class="wa-section">
+<div class="fg" style="margin:0"><label class="fl">📱 WhatsApp Number</label>
+<input type="tel" class="fi" id="cWA" placeholder="8801XXXXXXXXX (Country code সহ)">
+<p class="wa-note">* Phone থেকে Auto Fill হবে</p></div>
+</div>
+<div class="btns">
+<button class="btn btn-g" onclick="confirmOrder()">✅ Confirm</button>
+<button class="btn btn-r" onclick="cancelOrder()">⛔ Cancel</button>
+</div>
+</div>
+</div>
+
+<div class="page" id="pg-level">
+<div class="sec-title">📊 Customer Level</div>
+<select class="fs" id="lvFilter" onchange="filterLevel()" style="margin-bottom:15px">
+<option value="all">📋 All Orders</option>
+<option value="international_paid">✅ International Order Paid</option>
+<option value="international_pending">⏳ International Order Pending</option>
+<option value="bd_paid">✅ BD Order Paid</option>
+<option value="bd_pending">⏳ BD Order Pending</option>
+<option value="dhl_paid">✅ DHL + Order Paid</option>
+<option value="dhl_pending">⏳ DHL + Order Pending</option>
+</select>
+<div id="lvList"></div>
+</div>
+
+<div class="modal-bg" id="confirmModal">
+<div class="modal">
+<div class="m-check">✅</div>
+<div class="m-title" id="cmTitle">Booking Confirmed!</div>
+<div class="m-msg" id="cmMsg"></div>
+<div class="fg" style="margin-bottom:10px">
+<label class="fl">📱 WhatsApp Number</label>
+<input type="tel" class="fi" id="cmWA" placeholder="8801XXXXXXXXX">
+</div>
+<button class="btn btn-w" onclick="sendWA()" style="margin-bottom:8px">📲 WhatsApp এ পাঠান</button>
+<button class="btn btn-b" onclick="sendTG()" style="margin-bottom:8px">📨 Telegram এ পাঠান</button>
+<button class="btn btn-s" onclick="closeConfirm()">✖️ বন্ধ করুন</button>
+</div>
+</div>
+
+<div class="modal-bg" id="aboutModal">
+<div class="modal" style="text-align:center">
+<div style="font-size:55px;margin-bottom:8px">💼</div>
+<div class="m-title">Business Money Maker</div>
+<p
